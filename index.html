@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Track: fees and daily attendance for coaching centers and tuition institutes. Private, offline, on your device.">
+<meta name="application-name" content="Track">
+<meta name="apple-mobile-web-app-title" content="Track">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Track · Fees &amp; Attendance for Coaching Centers">
+<meta property="og:description" content="Fees and daily attendance for coaching centers and tuition institutes. Private, offline, on your device.">
+<title>Track · Fees &amp; Attendance</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Cpath d='M9 10h14v3h-5.5v12h-3V13H9z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f8fafc; --card:#fff; --ink:#0f172a; --ink2:#334155; --muted:#64748b; --line:#e2e8f0; --line2:#cbd5e1;
+  --blue:#1d4ed8; --blue-d:#1e40af; --blue-l:#eff6ff;
+  --ok:#15803d; --ok-l:#f0fdf4; --warn:#b45309; --warn-l:#fffbeb; --bad:#b91c1c; --bad-l:#fef2f2;
+  --r:10px; --nav:64px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+
+/* Buttons & fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;font-weight:600;font-size:14px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.btn:hover{background:#f1f5f9}
+.btn:focus-visible,.field input:focus-visible,.field select:focus-visible,.seg button:focus-visible,.tab:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-d)}
+.btn.danger{color:var(--bad);border-color:#fecaca}
+.btn.danger:hover{background:var(--bad-l)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:#f1f5f9}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:600;color:var(--ink2)}
+.field input,.field select,.ctl{height:42px;padding:0 12px;border:1px solid var(--line2);border-radius:8px;background:#fff;width:100%;min-width:0}
+.field .hint{font-size:12px;color:var(--muted)}
+.field .err{font-size:12px;color:var(--bad)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:14px}
+.check input{width:18px;height:18px}
+
+/* Lock / setup */
+.gate{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+.gate-box{width:100%;max-width:360px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.brand-mark{width:34px;height:34px;border-radius:8px;background:var(--blue);display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.brand-name{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.gate h1{font-size:22px;letter-spacing:-.02em;margin:0 0 6px}
+.gate p.sub{color:var(--muted);margin:0 0 22px}
+.pin-input{letter-spacing:.6em;text-align:center;font-size:22px!important;height:52px!important;font-weight:700}
+.gate .foot{margin-top:18px;text-align:center}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px;padding:6px}
+.msg-err{color:var(--bad);font-size:13px;min-height:18px;margin:-6px 0 10px}
+
+/* App shell */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:saturate(1.5) blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.inst{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.inst small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.tabs{display:flex;gap:4px}
+.tab{border:0;background:none;height:40px;padding:0 14px;border-radius:8px;font-weight:600;color:var(--muted);font-size:14px;display:flex;align-items:center;gap:8px}
+.tab:hover{color:var(--ink);background:#f1f5f9}
+.tab[aria-selected="true"]{color:var(--blue);background:var(--blue-l)}
+.tab svg{width:20px;height:20px;flex:none}
+main{max-width:1040px;margin:0 auto;padding:16px;padding-bottom:calc(var(--nav) + 24px + env(safe-area-inset-bottom))}
+.toptabs{display:none}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.bottomnav .tab{flex-direction:column;gap:2px;height:var(--nav);border-radius:0;font-size:12px;justify-content:center;background:none}
+.bottomnav .tab[aria-selected="true"]{background:none}
+@media (min-width:760px){
+  .toptabs{display:flex}
+  .bottomnav{display:none}
+  main{padding:24px 16px 48px}
+}
+
+/* Metrics */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.metric .k{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;line-height:1.25}
+.metric .v{font-size:20px;font-weight:750;letter-spacing:-.02em;margin-top:6px;word-break:break-word}
+.metric.pend .v{color:var(--bad)}
+@media (max-width:420px){.metric{padding:10px}.metric .v{font-size:17px}.metric .k{font-size:10px}}
+@media (min-width:760px){.metrics{gap:14px;margin-bottom:20px}.metric{padding:16px 18px}.metric .v{font-size:26px}.metric .k{font-size:12px}}
+
+/* Section header & toolbar */
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.sec-h h2{font-size:18px;margin:0;letter-spacing:-.01em}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.toolbar .search{grid-column:1/-1}
+@media (min-width:760px){.toolbar{grid-template-columns:1fr 180px 180px}.toolbar .search{grid-column:auto}}
+.count{font-size:13px;color:var(--muted);margin:0 2px 8px}
+
+/* Lists */
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.item{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:12px 14px;border-top:1px solid var(--line);align-items:center}
+.item:first-child{border-top:0}
+.item .who{min-width:0}
+.item .nm{font-weight:650;background:none;border:0;padding:0;text-align:left;font-size:15px;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.item .nm:hover{color:var(--blue);text-decoration:underline}
+.item .meta{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .amt{text-align:right}
+.item .amt b{font-size:15px}
+.item .amt div{font-size:12px;color:var(--muted)}
+.item .acts{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item.inactive .nm{color:var(--muted)}
+@media (min-width:760px){
+  .item{grid-template-columns:minmax(0,1fr) 140px auto;padding:12px 16px}
+  .item .acts{grid-column:auto;justify-content:flex-end}
+}
+.badge{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:650;border:1px solid}
+.b-Paid{color:var(--ok);background:var(--ok-l);border-color:#bbf7d0}
+.b-Pending{color:var(--warn);background:var(--warn-l);border-color:#fde68a}
+.b-Overdue{color:var(--bad);background:var(--bad-l);border-color:#fecaca}
+.b-Inactive{color:var(--muted);background:#f1f5f9;border-color:var(--line)}
+.paybtn[aria-pressed="true"]{color:var(--muted);border-color:var(--line)}
+.wa{color:#166534;border-color:#bbf7d0}
+.wa:hover{background:var(--ok-l)}
+.spacer{flex:1}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.empty .btn{margin-top:14px}
+
+/* Attendance */
+.att-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.att-sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.att-sum b{color:var(--ink)}
+.att-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);min-height:62px}
+.att-item:first-child{border-top:0}
+.att-item .who{flex:1;min-width:0}
+.att-item .nm{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att-item .pct{font-size:12px;color:var(--muted)}
+.att-item .pct.low{color:var(--bad)}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;border:1px solid var(--line2);border-radius:9px;overflow:hidden;flex:none}
+.seg button{border:0;background:#fff;width:62px;height:42px;font-weight:700;font-size:14px;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.on-P{background:var(--ok);color:#fff}
+.seg button.on-A{background:var(--bad);color:#fff}
+
+/* Settings */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.panel h3{margin:0 0 4px;font-size:16px}
+.panel p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.panel .btns{display:flex;gap:8px;flex-wrap:wrap}
+.settings-grid{display:grid;gap:0}
+@media (min-width:760px){.settings-grid{grid-template-columns:1fr 1fr;gap:0 14px}.settings-grid .wide{grid-column:1/-1}}
+.panel form .field:last-of-type{margin-bottom:14px}
+
+/* Dialog */
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 20px 50px rgba(15,23,42,.25);color:var(--ink)}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dlg-h h3{margin:0;font-size:17px}
+.dlg-b{padding:16px 18px 4px}
+.dlg-f{display:flex;gap:8px;padding:12px 18px 16px;border-top:1px solid var(--line)}
+@media (max-width:520px){
+  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:94dvh}
+  .dlg-f{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+
+/* Toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + 16px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:10px 14px;border-radius:9px;font-size:14px;z-index:100;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(15,23,42,.25)}
+.toast button{background:none;border:0;color:#93c5fd;font-weight:700;padding:0}
+@media (min-width:760px){.toast{bottom:24px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Welcome */
+.welcome .gate-box{max-width:420px}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.wcard h2{font-size:16px;margin:0 0 4px}
+.wcard p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.price{display:inline-block;margin-left:4px;color:var(--blue);white-space:nowrap}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.code-input{letter-spacing:.4em;text-align:center;font-size:20px!important;font-weight:700;height:50px!important}
+.fine{font-size:12px;color:var(--muted);text-align:center;margin-top:16px}
+
+/* Demo banner */
+.demo-bar{background:var(--blue-l);border-bottom:1px solid #bfdbfe;color:#1e3a8a;font-size:13px}
+.demo-bar-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.demo-bar span{flex:1;min-width:0}
+.demo-bar .btn{min-height:32px;font-size:12px;padding:0 10px}
+body:not(.demo) .demo-only{display:none!important}
+body.demo .real-only{display:none!important}
+.lic-status{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;margin-bottom:6px}
+.lic-dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.lic-dot.off{background:var(--line2)}
+.kv{font-size:13px;color:var(--muted);margin:0}
+.kv b{color:var(--ink2);font-weight:600}
+</style>
+</head>
+<body>
+<noscript><div style="padding:24px;text-align:center;font:15px system-ui,sans-serif">Track needs JavaScript enabled in your browser.</div></noscript>
+
+<!-- Welcome: demo + activation -->
+<section id="welcome" class="gate welcome" hidden>
+  <div class="gate-box">
+    <div class="brand"><div class="brand-mark">T</div><div class="brand-name">Track</div></div>
+    <h1>Fees and attendance, sorted.</h1>
+    <p class="sub">Built for coaching centers and tuition institutes. Works offline. Your data stays on this device.</p>
+    <div class="wcard">
+      <h2>See it in action</h2>
+      <p>Explore the full app with sample students. Nothing is saved.</p>
+      <button class="btn block" id="demoBtn" type="button">Try Interactive Demo</button>
+    </div>
+    <div class="or">or</div>
+    <div class="wcard" id="activateCard">
+      <h2>Activate Lifetime License <span class="price">(₹5,000 One-Time)</span></h2>
+      <p>Enter your Institute Name exactly as registered with your activation code.</p>
+      <form id="actForm" autocomplete="off" novalidate>
+        <div class="field"><label for="actName">Institute Name</label><input id="actName" maxlength="80" required placeholder="e.g. Sharma Classes"></div>
+        <div class="field"><label for="actCode">6-Digit Activation Code</label><input id="actCode" class="code-input" inputmode="numeric" pattern="\d{6}" maxlength="6" required placeholder="000000"></div>
+        <div class="msg-err" id="actErr" role="alert"></div>
+        <button class="btn primary block" type="submit">Unlock Lifetime Access</button>
+      </form>
+    </div>
+    <p class="fine">One-time payment. No subscription. No account. No internet needed.</p>
+  </div>
+</section>
+
+<!-- Setup (create PIN after activation) -->
+<section id="setup" class="gate" hidden>
+  <div class="gate-box">
+    <div class="brand"><div class="brand-mark">T</div><div class="brand-name">Track</div></div>
+    <h1 id="setupName"></h1>
+    <p class="sub">Lifetime license active. Create a 4-digit PIN to protect your institute's data on this device.</p>
+    <form id="setupForm" autocomplete="off" novalidate>
+      <div class="field"><label for="suPin">Create 4-digit PIN</label><input id="suPin" class="pin-input" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required></div>
+      <div class="field"><label for="suPin2">Confirm PIN</label><input id="suPin2" class="pin-input" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required></div>
+      <div class="msg-err" id="suErr" role="alert"></div>
+      <button class="btn primary block" type="submit">Create and open dashboard</button>
+    </form>
+  </div>
+</section>
+
+<!-- Lock -->
+<section id="lock" class="gate" hidden>
+  <div class="gate-box">
+    <div class="brand"><div class="brand-mark">T</div><div class="brand-name">Track</div></div>
+    <h1 id="lockName"></h1>
+    <p class="sub">Enter your 4-digit PIN to unlock.</p>
+    <form id="lockForm" autocomplete="off" novalidate>
+      <div class="field"><label class="sr" for="lockPin">PIN</label><input id="lockPin" class="pin-input" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off"></div>
+      <div class="msg-err" id="lockErr" role="alert"></div>
+      <button class="btn primary block" type="submit">Unlock</button>
+    </form>
+    <div class="foot"><button class="linkbtn" id="forgotBtn" type="button">Forgot PIN?</button></div>
+  </div>
+</section>
+
+<!-- App -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="demo-bar demo-only" role="note">
+      <div class="demo-bar-in"><span>Demo Mode — Sample data only. Changes are not saved.</span><button class="btn primary" type="button" data-activate>Activate Lifetime License</button></div>
+    </div>
+    <div class="top-in">
+      <div class="inst"><small>Track</small><span id="instName"></span></div>
+      <nav class="tabs toptabs" role="tablist" aria-label="Sections"></nav>
+      <button class="btn sm" id="lockBtn" type="button" aria-label="Lock dashboard">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Students -->
+    <section id="v-students" data-view>
+      <div class="metrics">
+        <div class="metric"><div class="k">Active students</div><div class="v num" id="mActive">0</div></div>
+        <div class="metric"><div class="k">Collected this month</div><div class="v num" id="mCollected">₹0</div></div>
+        <div class="metric pend"><div class="k">Pending fees</div><div class="v num" id="mPending">₹0</div></div>
+      </div>
+      <div class="sec-h"><h2>Students &amp; fees</h2><button class="btn primary" id="addBtn" type="button">+ Add student</button></div>
+      <div class="toolbar">
+        <input class="ctl search" id="fSearch" type="search" placeholder="Search by name" aria-label="Search by name" autocomplete="off">
+        <select class="ctl" id="fBatch" aria-label="Filter by batch"></select>
+        <select class="ctl" id="fStatus" aria-label="Filter by fee status">
+          <option value="">All active</option><option value="due">Pending + Overdue</option><option>Paid</option><option>Pending</option><option>Overdue</option><option value="inactive">Inactive</option>
+        </select>
+      </div>
+      <div class="count" id="sCount"></div>
+      <div class="list" id="sList"></div>
+    </section>
+
+    <!-- Attendance -->
+    <section id="v-attendance" data-view hidden>
+      <div class="sec-h"><h2>Daily attendance</h2></div>
+      <div class="att-bar">
+        <input class="ctl" type="date" id="aDate" aria-label="Date">
+        <select class="ctl" id="aBatch" aria-label="Batch"></select>
+      </div>
+      <div class="att-sum" id="aSum"></div>
+      <div class="list" id="aList"></div>
+    </section>
+
+    <!-- Settings -->
+    <section id="v-settings" data-view hidden>
+      <div class="sec-h"><h2>Settings</h2></div>
+      <div class="settings-grid">
+        <div class="panel wide real-only">
+          <h3>License</h3>
+          <div class="lic-status"><span class="lic-dot" aria-hidden="true"></span>License Status: Lifetime Active (₹5,000 One-Time)</div>
+          <p class="kv">Institute: <b id="licName"></b> · Activated <b id="licDate"></b></p>
+        </div>
+        <div class="panel wide demo-only">
+          <h3>License</h3>
+          <div class="lic-status"><span class="lic-dot off" aria-hidden="true"></span>License Status: Demo (not activated)</div>
+          <p>Backup, restore, PIN and data controls are available after activation. Demo data is discarded when you activate.</p>
+          <div class="btns"><button class="btn primary" type="button" data-activate>Activate Lifetime License</button></div>
+        </div>
+        <div class="panel real-only">
+          <h3>Backup</h3>
+          <p>Download your full database as a dated .json file. Keep it somewhere safe, like Google Drive or email.</p>
+          <div class="btns"><button class="btn primary" id="exportBtn" type="button">Download backup</button></div>
+        </div>
+        <div class="panel real-only">
+          <h3>Restore</h3>
+          <p>Replace all current data with a Track .json backup. Your current PIN stays the same.</p>
+          <div class="btns"><button class="btn" id="importBtn" type="button">Restore from file</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+        </div>
+        <div class="panel wide real-only">
+          <h3>Change PIN</h3>
+          <form id="pinForm" autocomplete="off" novalidate>
+            <div class="field"><label for="pCur">Current PIN</label><input id="pCur" class="pin-input" type="password" inputmode="numeric" maxlength="4"></div>
+            <div class="row2">
+              <div class="field"><label for="pNew">New PIN</label><input id="pNew" class="pin-input" type="password" inputmode="numeric" maxlength="4"></div>
+              <div class="field"><label for="pNew2">Confirm</label><input id="pNew2" class="pin-input" type="password" inputmode="numeric" maxlength="4"></div>
+            </div>
+            <div class="msg-err" id="pErr" role="alert"></div>
+            <button class="btn primary" type="submit">Update PIN</button>
+          </form>
+        </div>
+        <div class="panel wide real-only">
+          <h3>Erase all data</h3>
+          <p>Permanently deletes every student, payment and attendance record from this device. Download a backup first.</p>
+          <div class="btns"><button class="btn danger" id="eraseBtn" type="button">Erase everything</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottomnav" role="tablist" aria-label="Sections"></nav>
+</div>
+
+<!-- Student dialog -->
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="sForm" autocomplete="off" novalidate>
+    <div class="dlg-h"><h3 id="dlgTitle">Add student</h3><button class="btn ghost sm" type="button" data-close aria-label="Close">Close</button></div>
+    <div class="dlg-b">
+      <div class="field"><label for="sName">Student name</label><input id="sName" maxlength="80" required></div>
+      <div class="row2">
+        <div class="field"><label for="sBatch">Batch / Class</label><input id="sBatch" maxlength="40" list="batchList" required placeholder="e.g. Class 10 A"><datalist id="batchList"></datalist></div>
+        <div class="field"><label for="sPhone">Parent phone</label><input id="sPhone" type="tel" inputmode="tel" maxlength="17" required placeholder="98XXXXXXXX"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="sFee">Monthly fee (₹)</label><input id="sFee" type="number" inputmode="numeric" min="0" step="1" required></div>
+        <div class="field"><label for="sJoin">Joining date</label><input id="sJoin" type="date" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="sStatus">Fee status</label><select id="sStatus"><option>Pending</option><option>Paid</option><option>Overdue</option></select></div>
+        <div class="field" id="monthsWrap"><label for="sMonths">Months due</label><input id="sMonths" type="number" inputmode="numeric" min="1" max="60" step="1" value="1"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="sActive" checked> Active student</label>
+      <div class="msg-err" id="sErr" role="alert"></div>
+    </div>
+    <div class="dlg-f">
+      <button class="btn danger" type="button" id="delBtn">Delete</button>
+      <span class="spacer"></span>
+      <button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastMsg"></span><button id="toastAct" type="button" hidden></button></div>
+
+<script>
+const CODE_SEED = "TRACK-V1";
+
+/* Pre-made activation codes: each works with any Institute Name. Only salted hashes are stored here,
+   so the codes cannot be read from the page source. Delete a line to retire that code. */
+const PREMADE_CODE_HASHES = [
+  "cd6e6e1d9c3b2116b6fac277a3aaee209a5c3ae8ee1fc4e4226454757831b349",
+  "b92402f07f93b230bd9334cf8c78622a0ba3503feb4ccf6fd66cc315e7074d9e",
+  "222f3b9e3c9bc44c013cfaaaf67dbadd6bfe6c5574f088941fdc7febf0f84183",
+  "46ba006d41be3735f71f02c5a9e4030462f3ada9b7b8597214dcf2d0e4859701",
+  "5b6dd72665b83020e65e2e9c20c052f5abbaaba147321ab85aeb77c56f0a0875",
+  "3bcfd87f823c5bd77534a6519d9ba1996b3414b586d4dccf8be912c1077a1a90",
+  "35a8d7b7907da9f1e99c8a87dbca14fac0cf40a311f0b86c57b90e8ee637073b",
+  "fc0f7d487468f02ede1d1bbdcb4a4de81eabacc3750641b7bad9c58bdcc6d82f",
+  "4a78b8a9e18b1059608ae4cc2d0e52523f0359f5d4cc70d50c961131e081757b",
+  "0325d5cce668ee2734718c37d12be5517cdf2314ea3e67d0ac9483ade84295c7"
+];
+
+/* Expected 6-digit activation code for an institute (trimmed, lowercase name + CODE_SEED). */
+function activationCode(name){
+  let h = 2166136261, s = CODE_SEED + "|" + String(name).trim().toLowerCase();
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+  return String(h % 1000000).padStart(6, "0");
+}
+
+(function(){
+'use strict';
+
+/* ---------- SHA-256 (pure JS, works on file:// and http) ---------- */
+function sha256(str){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const bytes=new TextEncoder().encode(str);
+  const l=bytes.length, nb=((l+9+63)>>6)<<6, m=new Uint8Array(nb);
+  m.set(bytes); m[l]=0x80;
+  const dv=new DataView(m.buffer); dv.setUint32(nb-4,(l*8)>>>0); dv.setUint32(nb-8,Math.floor(l/0x20000000));
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w=new Uint32Array(64), r=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<nb;o+=64){
+    for(let i=0;i<16;i++) w[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2];w[i]=(w[i-16]+(r(a,7)^r(a,18)^(a>>>3))+w[i-7]+(r(b,17)^r(b,19)^(b>>>10)))>>>0;}
+    let [a,b,c,d,e,f,g,hh]=h;
+    for(let i=0;i<64;i++){
+      const t1=(hh+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0;
+      const t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))>>>0;
+      hh=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    h=[h[0]+a,h[1]+b,h[2]+c,h[3]+d,h[4]+e,h[5]+f,h[6]+g,h[7]+hh].map(x=>x>>>0);
+  }
+  return h.map(x=>x.toString(16).padStart(8,'0')).join('');
+}
+function randHex(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('');}
+function hashPin(pin,salt){let x=salt+':'+pin;for(let i=0;i<2000;i++)x=sha256(x+salt);return x;}
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const ym=s=>s.slice(0,7);
+const monthDiff=(a,b)=>{const[ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return(by-ay)*12+(bm-am);};
+const inr=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return Number(d)+' '+MON[Number(m)-1]+(y!==String(new Date().getFullYear())?' '+y:'');};
+const uid=()=>Date.now().toString(36)+randHex(4);
+const cleanPhone=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);if(d.length===11&&d.startsWith('0'))d=d.slice(1);return d;};
+const validPhone=d=>/^[6-9]\d{9}$/.test(d);
+const byName=(a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'});
+
+/* ---------- Storage ---------- */
+const KEY='track.db.v1';
+function blank(){return{v:1,institute:'',salt:'',pinHash:'',rollover:'',students:[],attendance:{}};}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.students))return Object.assign(blank(),d);}catch(e){}return blank();}
+let db=load();
+let demo=false; /* Demo Mode: db lives only in memory; nothing is written to localStorage */
+function save(){
+  if(demo)return true;
+  try{localStorage.setItem(KEY,JSON.stringify(db));return true;}
+  catch(e){toast('Could not save. Storage may be full. Download a backup.');return false;}
+}
+
+/* License: stored separately so erasing data never removes a paid license.
+   Once saved it stays valid even if CODE_SEED is later rotated for new customers. */
+const LKEY='track.license.v1';
+function getLicense(){try{const l=JSON.parse(localStorage.getItem(LKEY));if(l&&l.status==='lifetime'&&l.institute)return l;}catch(e){}return null;}
+
+/* ---------- Demo data (in memory only) ---------- */
+function makeDemo(){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate();
+  const day=n=>ymd(new Date(y,m,Math.min(n,d)));
+  const ago=months=>ymd(new Date(y,m-months,5));
+  const S=(id,name,batch,phone,fee,joined,status,monthsDue,paidDay)=>({id,name,batch,phone,fee,joined,status,monthsDue,active:true,
+    payments:paidDay?[{date:day(paidDay),amount:fee,undo:null}]:[]});
+  const students=[
+    S('d1','Aarav Sharma','Class 10 Maths','9000000101',2500,ago(8),'Paid',0,2),
+    S('d2','Ananya Iyer','Class 10 Maths','9000000102',2500,ago(6),'Pending',1,0),
+    S('d3','Rohan Verma','Class 10 Maths','9000000103',2500,ago(4),'Paid',0,4),
+    S('d4','Priya Nair','JEE 2027 Physics','9000000104',4500,ago(7),'Overdue',2,0),
+    S('d5','Kabir Khan','JEE 2027 Physics','9000000105',4500,ago(5),'Paid',0,3),
+    S('d6','Sneha Reddy','JEE 2027 Physics','9000000106',4500,ago(3),'Pending',1,0)
+  ];
+  /* Past 14 days of attendance (Sundays off); today is left unmarked to try it out */
+  const attendance={},absentRate={d1:.05,d2:.15,d3:.1,d4:.3,d5:.05,d6:.2};
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=14;i>=1;i--){
+    const dt=new Date(y,m,d-i);if(dt.getDay()===0)continue;
+    const rec={};students.forEach(s=>{rec[s.id]=rnd()<absentRate[s.id]?'A':'P';});attendance[ymd(dt)]=rec;
+  }
+  return Object.assign(blank(),{institute:'Demo Coaching Centre',rollover:ym(today()),students,attendance});
+}
+
+/* Normalise a student record (also used for imported data) */
+function normStudent(s){
+  const st=['Paid','Pending','Overdue'].includes(s.status)?s.status:'Pending';
+  let md=Math.max(0,Math.floor(Number(s.monthsDue)));
+  if(st==='Paid')md=0; else if(!md)md=1;
+  return{
+    id:String(s.id||uid()),name:String(s.name||'').trim().slice(0,80),batch:String(s.batch||'').trim().slice(0,40),
+    phone:cleanPhone(s.phone),fee:Math.max(0,Math.round(Number(s.fee)||0)),joined:/^\d{4}-\d{2}-\d{2}$/.test(s.joined)?s.joined:today(),
+    status:st,monthsDue:md,active:s.active!==false,
+    payments:Array.isArray(s.payments)?s.payments.filter(p=>p&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)).map(p=>({date:p.date,amount:Math.max(0,Number(p.amount)||0),undo:p.undo||null})):[]
+  };
+}
+
+/* New month: Paid becomes Pending; unpaid becomes Overdue and accumulates months due */
+function rollover(){
+  const cur=ym(today());
+  if(!db.rollover){db.rollover=cur;save();return;}
+  const n=monthDiff(db.rollover,cur);
+  if(n<=0)return;
+  db.students.forEach(s=>{
+    if(!s.active)return;
+    for(let i=0;i<n;i++){
+      if(s.status==='Paid'){s.status='Pending';s.monthsDue=1;}
+      else{s.status='Overdue';s.monthsDue=(s.monthsDue||1)+1;}
+    }
+    s.payments.forEach(p=>{p.undo=null;});
+  });
+  db.rollover=cur;save();
+}
+
+/* ---------- Toast ---------- */
+let toastT;
+function toast(msg,actLabel,act){
+  const t=$('#toast'),b=$('#toastAct');
+  $('#toastMsg').textContent=msg;
+  if(actLabel){b.textContent=actLabel;b.hidden=false;b.onclick=()=>{t.hidden=true;act();};}else{b.hidden=true;b.onclick=null;}
+  t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},actLabel?5000:2600);
+}
+
+/* ---------- Gate: welcome / setup / lock ---------- */
+let unlocked=false;
+function hideAll(){['#welcome','#setup','#lock','#app'].forEach(s=>{$(s).hidden=true;});}
+function showGate(){
+  hideAll();
+  const lic=getLicense();
+  if(!lic){showWelcome(false);return;}
+  if(db.institute!==lic.institute){db.institute=lic.institute;if(db.pinHash)save();}
+  if(!db.pinHash){$('#setup').hidden=false;$('#setupName').textContent=lic.institute;$('#suErr').textContent='';setTimeout(()=>$('#suPin').focus(),30);}
+  else{$('#lock').hidden=false;$('#lockName').textContent=lic.institute;$('#lockPin').value='';$('#lockErr').textContent='';setTimeout(()=>$('#lockPin').focus(),30);}
+}
+function showWelcome(toActivate){
+  hideAll();$('#welcome').hidden=false;$('#actErr').textContent='';
+  if(toActivate){$('#activateCard').scrollIntoView({block:'center'});setTimeout(()=>$('#actName').focus(),30);}
+  else window.scrollTo(0,0);
+}
+function resetUi(){
+  if($('#dlg').open)$('#dlg').close();
+  $('#fSearch').value='';$('#fStatus').value='';$('#fBatch').value='';$('#aBatch').value='';$('#aDate').value=today();
+  $('#pinForm').reset();view='students';
+}
+function openApp(){
+  unlocked=true;hideAll();$('#app').hidden=false;
+  document.body.classList.toggle('demo',demo);
+  if(!demo)rollover();
+  $('#instName').textContent=db.institute;
+  $('#lockBtn').lastChild.textContent=demo?'Exit demo':'Lock';
+  $('#lockBtn').setAttribute('aria-label',demo?'Exit demo':'Lock dashboard');
+  const lic=getLicense();
+  if(lic&&!demo){$('#licName').textContent=lic.institute;$('#licDate').textContent=fmtDate((lic.activatedAt||'').slice(0,10));}
+  renderAll();
+}
+function startDemo(){resetUi();demo=true;db=makeDemo();openApp();}
+/* Leave demo: drop the in-memory demo database entirely and reload the real one from storage */
+function endDemo(){demo=false;unlocked=false;document.body.classList.remove('demo');resetUi();db=load();}
+
+const digitsOnly=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);};
+$$('.pin-input').forEach(i=>i.addEventListener('input',digitsOnly));
+$('#actCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);});
+$('#demoBtn').addEventListener('click',startDemo);
+document.addEventListener('click',e=>{if(e.target.closest('[data-activate]')){endDemo();showWelcome(true);}});
+
+$('#actForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('#actName').value.trim(),code=$('#actCode').value.trim(),err=$('#actErr');
+  if(!name)return err.textContent='Enter your Institute Name.';
+  if(!/^\d{6}$/.test(code))return err.textContent='Enter the 6-digit activation code.';
+  const premade=PREMADE_CODE_HASHES.includes(hashPin(code,'TRACK-PREMADE'));
+  if(!premade&&code!==activationCode(name)){$('#actCode').value='';$('#actCode').focus();return err.textContent='Invalid 6-digit activation code for this institute';}
+  const lic={status:'lifetime',institute:name,seed:CODE_SEED,method:premade?'premade':'name',activatedAt:new Date().toISOString()};
+  try{localStorage.setItem(LKEY,JSON.stringify(lic));}catch(x){return err.textContent='Could not save the license on this device. Check that browser storage is enabled.';}
+  endDemo();
+  if(!db.pinHash)db=Object.assign(blank(),{institute:name}); /* clean, empty database for the real institute */
+  else{db.institute=name;save();}
+  $('#actForm').reset();err.textContent='';
+  showGate();
+});
+
+$('#setupForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const lic=getLicense(),p=$('#suPin').value,p2=$('#suPin2').value,err=$('#suErr');
+  if(!lic)return showGate();
+  if(!/^\d{4}$/.test(p))return err.textContent='PIN must be exactly 4 digits.';
+  if(p!==p2)return err.textContent='PINs do not match.';
+  db=Object.assign(blank(),{institute:lic.institute});
+  db.salt=randHex(16);db.pinHash=hashPin(p,db.salt);db.rollover=ym(today());
+  if(save()){$('#setupForm').reset();openApp();}
+});
+
+let fails=0,lockUntil=0;
+function tryUnlock(){
+  const p=$('#lockPin').value,err=$('#lockErr');
+  if(Date.now()<lockUntil){err.textContent='Too many attempts. Wait '+Math.ceil((lockUntil-Date.now())/1000)+'s.';return;}
+  if(!/^\d{4}$/.test(p)){err.textContent='Enter your 4-digit PIN.';return;}
+  if(hashPin(p,db.salt)===db.pinHash){fails=0;openApp();}
+  else{fails++;$('#lockPin').value='';if(fails>=5){lockUntil=Date.now()+30000;fails=0;err.textContent='Too many attempts. Try again in 30s.';}else err.textContent='Incorrect PIN.';}
+}
+$('#lockForm').addEventListener('submit',e=>{e.preventDefault();tryUnlock();});
+$('#lockPin').addEventListener('input',e=>{if(e.target.value.length===4)tryUnlock();});
+$('#forgotBtn').addEventListener('click',()=>{
+  if(!confirm('There is no way to recover a forgotten PIN, because nothing is stored online.\n\nYou can erase all data on this device and start fresh, then restore from a backup file if you have one. Your lifetime license stays active.\n\nErase all data?'))return;
+  if(prompt('Type ERASE to confirm.')!=='ERASE')return;
+  localStorage.removeItem(KEY);db=blank();showGate();
+});
+$('#lockBtn').addEventListener('click',lock);
+function lock(){
+  if(demo){endDemo();showWelcome(false);return;}
+  unlocked=false;if($('#dlg').open)$('#dlg').close();$('#pinForm').reset();showGate();
+}
+
+/* ---------- Tabs ---------- */
+const TABS=[
+  {id:'students',label:'Students',icon:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'},
+  {id:'attendance',label:'Attendance',icon:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>'},
+  {id:'settings',label:'Settings',icon:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'}
+];
+let view='students';
+const tabHtml=TABS.map(t=>`<button class="tab" role="tab" data-tab="${t.id}" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t.icon}</svg><span>${t.label}</span></button>`).join('');
+$$('.tabs,.bottomnav').forEach(n=>{n.innerHTML=tabHtml;n.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setView(b.dataset.tab);});});
+function setView(v){
+  view=v;
+  $$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===v)));
+  $$('[data-view]').forEach(s=>{s.hidden=s.id!=='v-'+v;});
+  if(v==='attendance')renderAttendance();
+  window.scrollTo(0,0);
+}
+
+/* ---------- Derived data ---------- */
+const active=()=>db.students.filter(s=>s.active);
+const batches=()=>Array.from(new Set(db.students.map(s=>s.batch).filter(Boolean))).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+const dueAmt=s=>s.status==='Paid'?0:s.fee*Math.max(1,s.monthsDue||1);
+function attStats(){
+  const m={};
+  for(const d in db.attendance){const day=db.attendance[d];for(const id in day){const x=m[id]||(m[id]={p:0,t:0});x.t++;if(day[id]==='P')x.p++;}}
+  return m;
+}
+
+/* ---------- Render: metrics & students ---------- */
+function renderAll(){renderMetrics();renderFilters();renderStudents();setView(view);}
+function renderMetrics(){
+  const mon=ym(today());let col=0;
+  db.students.forEach(s=>s.payments.forEach(p=>{if(p.date.startsWith(mon))col+=p.amount;}));
+  const act=active();
+  $('#mActive').textContent=act.length.toLocaleString('en-IN');
+  $('#mCollected').textContent=inr(col);
+  $('#mPending').textContent=inr(act.reduce((a,s)=>a+dueAmt(s),0));
+}
+function fillBatchSelect(sel,allLabel){
+  const cur=sel.value,bs=batches();
+  sel.innerHTML=(allLabel?`<option value="">${allLabel}</option>`:'')+bs.map(b=>`<option>${esc(b)}</option>`).join('');
+  if(bs.includes(cur)||(allLabel&&cur===''))sel.value=cur;
+}
+function renderFilters(){
+  fillBatchSelect($('#fBatch'),'All batches');
+  $('#batchList').innerHTML=batches().map(b=>`<option value="${esc(b)}">`).join('');
+}
+function renderStudents(){
+  const q=$('#fSearch').value.trim().toLowerCase(),fb=$('#fBatch').value,fs=$('#fStatus').value;
+  const list=db.students.filter(s=>{
+    if(fs==='inactive'){if(s.active)return false;}
+    else{if(!s.active)return false;if(fs==='due'&&s.status==='Paid')return false;if(fs&&fs!=='due'&&s.status!==fs)return false;}
+    if(fb&&s.batch!==fb)return false;
+    if(q&&!s.name.toLowerCase().includes(q))return false;
+    return true;
+  }).sort(byName);
+  const box=$('#sList');
+  if(!db.students.length){
+    $('#sCount').textContent='';
+    box.innerHTML='<div class="empty"><b>No students yet</b>Add your first student to start tracking fees and attendance.<br><button class="btn primary" type="button" data-act="add">+ Add student</button></div>';
+    return;
+  }
+  $('#sCount').textContent=list.length+' of '+db.students.length+' student'+(db.students.length===1?'':'s');
+  if(!list.length){box.innerHTML='<div class="empty"><b>No matches</b>Try a different name, batch or status.</div>';return;}
+  box.innerHTML=list.map(s=>{
+    const paid=s.status==='Paid',last=s.payments[s.payments.length-1];
+    const due=dueAmt(s);
+    const sub=paid?(last?'Paid '+fmtDate(last.date):'Paid'):(s.monthsDue>1?s.monthsDue+' months due':'This month');
+    return `<div class="item${s.active?'':' inactive'}" data-id="${s.id}">
+      <div class="who"><button class="nm" type="button" data-act="edit" title="Edit ${esc(s.name)}">${esc(s.name)}</button>
+        <div class="meta">${esc(s.batch)} · <span class="num">${esc(s.phone)}</span></div></div>
+      <div class="amt num"><b>${paid?inr(s.fee):inr(due)}</b><div>${sub}</div></div>
+      <div class="acts">
+        <span class="badge b-${s.active?s.status:'Inactive'}">${s.active?s.status:'Inactive'}</span>
+        <span class="spacer"></span>
+        ${!paid&&s.active&&validPhone(s.phone)?`<button class="btn sm wa" type="button" data-act="wa" aria-label="Send WhatsApp reminder to ${esc(s.name)}'s parent">WhatsApp reminder</button>`:''}
+        ${s.active?`<button class="btn sm paybtn" type="button" data-act="pay" aria-pressed="${paid}" title="${paid?'Undo this payment':'Log payment for today'}">${paid?'Undo payment':'Mark paid'}</button>`:''}
+      </div></div>`;
+  }).join('');
+}
+['#fSearch','#fBatch','#fStatus'].forEach(id=>$(id).addEventListener('input',renderStudents));
+$('#addBtn').addEventListener('click',()=>openStudent(null));
+$('#sList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.dataset.act==='add')return openStudent(null);
+  const s=db.students.find(x=>x.id===b.closest('[data-id]').dataset.id);if(!s)return;
+  if(b.dataset.act==='edit')openStudent(s);
+  else if(b.dataset.act==='pay')togglePaid(s);
+  else if(b.dataset.act==='wa')whatsapp(s);
+});
+
+/* ---------- Fee actions ---------- */
+function markPaid(s){
+  const amt=dueAmt(s);
+  s.payments.push({date:today(),amount:amt,undo:{status:s.status,monthsDue:s.monthsDue}});
+  s.status='Paid';s.monthsDue=0;
+  return amt;
+}
+function undoPaid(s){
+  const p=s.payments[s.payments.length-1];
+  if(p&&p.undo){s.payments.pop();s.status=p.undo.status;s.monthsDue=p.undo.monthsDue||1;}
+  else{s.status='Pending';s.monthsDue=1;}
+}
+function togglePaid(s){
+  if(s.status==='Paid'){
+    const p=s.payments[s.payments.length-1];
+    const msg=p&&p.undo?`Undo the ${inr(p.amount)} payment logged on ${fmtDate(p.date)} for ${s.name}?`:`Mark ${s.name} as Pending again?`;
+    if(!confirm(msg))return;
+    undoPaid(s);save();renderMetrics();renderStudents();toast(s.name+' marked '+s.status.toLowerCase());
+  }else{
+    const amt=markPaid(s);save();renderMetrics();renderStudents();
+    toast(inr(amt)+' received from '+s.name,'Undo',()=>{undoPaid(s);save();renderMetrics();renderStudents();});
+  }
+}
+function whatsapp(s){
+  const amt=dueAmt(s),m=s.monthsDue||1;
+  if(demo){toast('Demo: this opens WhatsApp with a '+inr(amt)+' reminder to '+s.name+"'s parent.");return;}
+  const text=`Dear Parent,\n\nThis is a reminder from ${db.institute} that the fee for ${s.name} (${s.batch}) is ${s.status==='Overdue'?'overdue':'pending'}.\n\nAmount due: ₹${amt.toLocaleString('en-IN')}${m>1?` (${m} months x ₹${s.fee.toLocaleString('en-IN')})`:''}\n\nKindly pay at the earliest. Please ignore if already paid.\n\nThank you,\n${db.institute}`;
+  window.open('https://wa.me/91'+s.phone+'?text='+encodeURIComponent(text),'_blank','noopener');
+}
+
+/* ---------- Student dialog ---------- */
+const dlg=$('#dlg');let editing=null;
+function syncMonths(){const st=$('#sStatus').value;$('#monthsWrap').style.visibility=st==='Overdue'?'visible':'hidden';if(st==='Overdue'&&Number($('#sMonths').value)<1)$('#sMonths').value=1;}
+$('#sStatus').addEventListener('change',syncMonths);
+function openStudent(s){
+  editing=s;
+  $('#dlgTitle').textContent=s?'Edit student':'Add student';
+  $('#sName').value=s?s.name:'';
+  $('#sBatch').value=s?s.batch:($('#fBatch').value||'');
+  $('#sPhone').value=s?s.phone:'';
+  $('#sFee').value=s?s.fee:'';
+  $('#sJoin').value=s?s.joined:today();
+  $('#sStatus').value=s?s.status:'Pending';
+  $('#sMonths').value=s&&s.status==='Overdue'?s.monthsDue:Math.max(2,1);
+  $('#sActive').checked=s?s.active:true;
+  $('#delBtn').hidden=!s;$('#sErr').textContent='';
+  syncMonths();
+  dlg.showModal();
+  if(!s||matchMedia('(min-width:760px)').matches)setTimeout(()=>$('#sName').focus(),30);
+}
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close();});
+$('#sForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const err=$('#sErr'),name=$('#sName').value.trim().replace(/\s+/g,' '),batch=$('#sBatch').value.trim().replace(/\s+/g,' ');
+  const phone=cleanPhone($('#sPhone').value),feeRaw=$('#sFee').value,fee=Number(feeRaw),joined=$('#sJoin').value,status=$('#sStatus').value;
+  if(!name)return err.textContent='Enter the student name.';
+  if(!batch)return err.textContent='Enter a batch or class.';
+  if(!validPhone(phone))return err.textContent='Enter a valid 10-digit Indian mobile number (starts with 6-9).';
+  if(feeRaw===''||!isFinite(fee)||fee<0)return err.textContent='Enter the monthly fee in rupees.';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(joined))return err.textContent='Choose a joining date.';
+  const months=Math.min(60,Math.max(1,Math.floor(Number($('#sMonths').value)||1)));
+  const s=editing||normStudent({});
+  const wasPaid=editing&&editing.status==='Paid';
+  Object.assign(s,{name,batch,phone,fee:Math.round(fee),joined,active:$('#sActive').checked});
+  if(status==='Paid'){
+    if(!wasPaid){s.monthsDue=s.status==='Overdue'?s.monthsDue:1;if(!editing)s.status='Pending';markPaid(s);}
+  }else{
+    s.status=status;s.monthsDue=status==='Overdue'?months:1;
+  }
+  if(!editing)db.students.push(s);
+  if(!save())return;
+  dlg.close();renderMetrics();renderFilters();renderStudents();
+  toast(editing?'Saved':name+' added');
+});
+$('#delBtn').addEventListener('click',()=>{
+  const s=editing;if(!s)return;
+  if(!confirm(`Delete ${s.name}? This removes their payment history and attendance records.`))return;
+  db.students=db.students.filter(x=>x.id!==s.id);
+  for(const d in db.attendance){delete db.attendance[d][s.id];if(!Object.keys(db.attendance[d]).length)delete db.attendance[d];}
+  save();dlg.close();renderAll();toast(s.name+' deleted');
+});
+
+/* ---------- Attendance ---------- */
+$('#aDate').value=today();
+function renderAttendance(){
+  const sel=$('#aBatch');
+  fillBatchSelect(sel,'');
+  const bs=batches();
+  if(!sel.value&&bs.length)sel.value=bs[0];
+  const date=$('#aDate').value||today(),batch=sel.value;
+  const list=active().filter(s=>s.batch===batch).sort(byName);
+  const box=$('#aList'),sum=$('#aSum');
+  if(!bs.length||!active().length){sum.innerHTML='';box.innerHTML='<div class="empty"><b>No students yet</b>Add students in the Students tab, then take attendance here.</div>';return;}
+  if(!list.length){sum.innerHTML='';box.innerHTML='<div class="empty"><b>No active students in this batch</b></div>';return;}
+  const day=db.attendance[date]||{},st=attStats();
+  let p=0,a=0;list.forEach(s=>{if(day[s.id]==='P')p++;else if(day[s.id]==='A')a++;});
+  sum.innerHTML=`<span><b class="num">${p}</b> present</span><span><b class="num">${a}</b> absent</span><span><b class="num">${list.length-p-a}</b> unmarked</span><span class="spacer"></span><button class="btn sm primary" type="button" id="allP">Mark all present</button>`;
+  box.innerHTML=list.map(s=>{
+    const x=st[s.id],pct=x&&x.t?Math.round(x.p/x.t*100):null,v=day[s.id]||'';
+    return `<div class="att-item" data-id="${s.id}">
+      <div class="who"><div class="nm">${esc(s.name)}</div><div class="pct num${pct!==null&&pct<75?' low':''}">${pct===null?'No attendance yet':pct+'% attendance · '+x.p+'/'+x.t+' days'}</div></div>
+      <div class="seg" role="group" aria-label="Attendance for ${esc(s.name)}">
+        <button type="button" data-v="P" class="${v==='P'?'on-P':''}" aria-pressed="${v==='P'}">P</button>
+        <button type="button" data-v="A" class="${v==='A'?'on-A':''}" aria-pressed="${v==='A'}">A</button>
+      </div></div>`;
+  }).join('');
+}
+function setAtt(date,id,v){
+  const day=db.attendance[date]||(db.attendance[date]={});
+  if(v)day[id]=v;else delete day[id];
+  if(!Object.keys(day).length)delete db.attendance[date];
+}
+$('#aDate').addEventListener('change',()=>{if(!$('#aDate').value)$('#aDate').value=today();renderAttendance();});
+$('#aBatch').addEventListener('change',renderAttendance);
+$('#aList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-v]');if(!b)return;
+  const id=b.closest('[data-id]').dataset.id,date=$('#aDate').value,cur=(db.attendance[date]||{})[id];
+  setAtt(date,id,cur===b.dataset.v?'':b.dataset.v);
+  save();renderAttendance();
+});
+$('#aSum').addEventListener('click',e=>{
+  if(e.target.id!=='allP')return;
+  const date=$('#aDate').value,batch=$('#aBatch').value;
+  active().filter(s=>s.batch===batch).forEach(s=>setAtt(date,s.id,'P'));
+  save();renderAttendance();toast('All marked present for '+fmtDate(date));
+});
+
+/* ---------- Settings ---------- */
+$('#exportBtn').addEventListener('click',()=>{
+  const out={app:'Track',format:1,exported:new Date().toISOString(),institute:db.institute,rollover:db.rollover,students:db.students,attendance:db.attendance};
+  const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='track-backup-'+(db.institute||'institute').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('Backup downloaded');
+});
+$('#importBtn').addEventListener('click',()=>$('#importFile').click());
+$('#importFile').addEventListener('change',e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||demo)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let d;try{d=JSON.parse(r.result);}catch(x){return toast('That file is not valid JSON.');}
+    if(!d||!Array.isArray(d.students))return toast('That file is not a Track backup.');
+    if(!confirm(`Restore ${d.students.length} student${d.students.length===1?'':'s'} from this backup?\n\nThis replaces ALL current data on this device.`))return;
+    const students=d.students.map(normStudent).filter(s=>s.name);
+    const ids=new Set(students.map(s=>s.id)),att={};
+    if(d.attendance&&typeof d.attendance==='object')for(const k in d.attendance){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const day={};
+      for(const id in d.attendance[k])if(ids.has(id)&&(d.attendance[k][id]==='P'||d.attendance[k][id]==='A'))day[id]=d.attendance[k][id];
+      if(Object.keys(day).length)att[k]=day;
+    }
+    db.students=students;db.attendance=att;
+    db.rollover=/^\d{4}-\d{2}$/.test(d.rollover)?d.rollover:ym(today());
+    if(!save())return;
+    rollover();
+    renderAll();setView('settings');toast('Restored '+students.length+' students');
+  };
+  r.readAsText(f);
+});
+$('#pinForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const c=$('#pCur').value,n=$('#pNew').value,n2=$('#pNew2').value,err=$('#pErr');
+  if(hashPin(c,db.salt)!==db.pinHash)return err.textContent='Current PIN is incorrect.';
+  if(!/^\d{4}$/.test(n))return err.textContent='New PIN must be exactly 4 digits.';
+  if(n!==n2)return err.textContent='New PINs do not match.';
+  db.salt=randHex(16);db.pinHash=hashPin(n,db.salt);
+  if(save()){err.textContent='';e.target.reset();toast('PIN updated');}
+});
+$('#eraseBtn').addEventListener('click',()=>{
+  if(demo)return;
+  if(!confirm('Erase all students, payments and attendance from this device? This cannot be undone.'))return;
+  if(prompt('Type ERASE to confirm.')!=='ERASE')return;
+  localStorage.removeItem(KEY);db=blank();unlocked=false;view='students';showGate();
+});
+
+/* Keep data fresh if the app is left open across days or edited in another tab */
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!unlocked)return;
+  if(!demo)rollover();renderMetrics();renderStudents();if(view==='attendance')renderAttendance();
+});
+window.addEventListener('storage',e=>{
+  if(demo||(e.key!==KEY&&e.key!==LKEY))return;db=load();
+  if(!db.pinHash||!getLicense()){unlocked=false;showGate();return;}
+  if(unlocked){$('#instName').textContent=db.institute;renderAll();}
+});
+
+showGate();
+})();
+</script>
+
+</body>
+</html>
